@@ -1,0 +1,42 @@
+{
+  "profile_version": "1.0.0",
+  "name": "Observability / SRE Candidate",
+  "years_experience": 9,
+  "summary": "9+ years Observability Engineering with deep expertise across APM, logs, metrics, and SRE practices in production environments.",
+  "skills": [
+    "Dynatrace Observability",
+    "Splunk Enterprise",
+    "Splunk Observability Cloud",
+    "AppDynamics",
+    "Grafana",
+    "Prometheus",
+    "OpenTelemetry",
+    "Linux",
+    "AWS",
+    "Terraform",
+    "Helm",
+    "Python",
+    "Incident Management",
+    "SRE",
+    "Monitoring",
+    "Production Support"
+  ],
+  "target_countries": [
+    "UAE",
+    "Saudi Arabia",
+    "Qatar",
+    "Oman",
+    "Bahrain",
+    "Kuwait"
+  ],
+  "target_roles": [
+    "Observability Engineer",
+    "SRE",
+    "Site Reliability Engineer",
+    "Platform Engineer",
+    "Cloud Operations Engineer",
+    "Monitoring Engineer",
+    "DevOps Engineer",
+    "Infrastructure Engineer"
+  ]
+}
