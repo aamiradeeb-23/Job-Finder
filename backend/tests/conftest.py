@@ -1,4 +1,4 @@
-"""Pytest fixtures for Module 2 backend core."""
+"""Pytest fixtures for backend tests."""
 
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ clear_settings_cache()
 
 from app.core.database import Base, get_db  # noqa: E402
 from app.main import create_app  # noqa: E402
+from app.models import *  # noqa: E402,F401,F403
 from app.services.auth import ensure_admin_user  # noqa: E402
 
 
@@ -114,7 +115,7 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
         with patch("app.main.AsyncSessionLocal") as mock_session_local:
             mock_session_local.return_value.__aenter__ = AsyncMock(return_value=db_session)
             mock_session_local.return_value.__aexit__ = AsyncMock(return_value=None)
-            with patch("app.main.ensure_admin_user", new_callable=AsyncMock):
+            with patch("app.main.run_seed", new_callable=AsyncMock):
                 application = create_app()
                 application.dependency_overrides[get_db] = _override_get_db
 

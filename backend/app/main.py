@@ -15,8 +15,8 @@ from app.core.exception_handlers import register_exception_handlers
 from app.core.logging import get_logger, setup_logging
 from app.core.middleware import RequestContextMiddleware
 from app.core.redis import close_redis, init_redis
-from app.models import user as _user_model  # noqa: F401 — register metadata
-from app.services.auth import ensure_admin_user
+from app.models import *  # noqa: F401,F403 — register ORM metadata
+from app.services.seed import run_seed
 
 logger = get_logger(__name__)
 
@@ -27,14 +27,15 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     setup_logging(settings.log_level)
     logger.info("starting %s [%s]", settings.app_name, settings.app_env)
 
-    # Module 2: create auth tables. Module 3 replaces this with Alembic migrations.
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+    # Dev/test: ensure schema exists. Production must run: alembic upgrade head
+    if settings.app_env in ("development", "test"):
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
 
     await init_redis()
 
     async with AsyncSessionLocal() as session:
-        await ensure_admin_user(session, settings)
+        await run_seed(session, settings)
         await session.commit()
 
     logger.info("application startup complete")
@@ -50,10 +51,10 @@ def create_app() -> FastAPI:
     settings = get_settings()
     application = FastAPI(
         title=settings.app_name,
-        version="0.2.0",
+        version="0.3.0",
         description=(
             "Production FastAPI backend for Gulf SRE Job Intelligence. "
-            "Module 2: core platform (config, auth, health, logging, errors)."
+            "Module 3: PostgreSQL schema, pgvector, repositories, seed data."
         ),
         lifespan=lifespan,
         docs_url="/docs" if not settings.is_production else None,
