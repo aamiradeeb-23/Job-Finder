@@ -80,21 +80,40 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for component diagrams, data 
 
 ## Current Module
 
-**Module 1 — Foundation** (awaiting approval)
+**Module 2 — Backend Core** (awaiting approval)
 
-Includes project skeleton, architecture docs, Docker Compose stubs, and environment template. Application runtime code lands in later modules.
+Production FastAPI platform: settings, JWT auth, health probes, structured logging, error handling, async Postgres/Redis wiring, Dockerfile, and unit tests.
 
-## Quick Start (Module 1 skeleton)
+### Backend quick start
 
 ```bash
 cp .env.example .env
-# Edit .env — set OPENAI_API_KEY if using OpenAI (optional until AI module)
+docker compose up -d postgres redis
 
-docker compose config   # validate Compose file
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+- API docs: http://localhost:8000/docs  
+- Liveness: `GET /api/v1/health/live`  
+- Login: `POST /api/v1/auth/login` (bootstrap admin from `.env`)
+
+```bash
+cd backend && pytest -q
+```
+
+## Module 1 skeleton (infra)
+
+```bash
+cp .env.example .env
+docker compose config
 docker compose up -d postgres redis
 ```
 
-API, frontend, and Ollama services are declared but become fully operational in later modules.
+API, frontend, and Ollama services are declared; API is operational from Module 2 (use Compose profile `full` once images build).
+
 
 ## Environment
 

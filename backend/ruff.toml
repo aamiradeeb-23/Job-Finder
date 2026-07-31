@@ -1,0 +1,14 @@
+target-version = "py312"
+line-length = 100
+src = ["app", "tests"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "N", "ASYNC"]
+ignore = ["E501", "B008"]
+
+[lint.per-file-ignores]
+"tests/**" = ["N802", "N803"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
