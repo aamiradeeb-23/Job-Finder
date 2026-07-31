@@ -115,8 +115,9 @@ async def seed_sample_jobs(session: AsyncSession) -> list[Job]:
             "salary_min": Decimal("25000"),
             "salary_max": Decimal("35000"),
             "salary_currency": "AED",
-            "source": JobSource.MANUAL,
+            "source": JobSource.CAREERS,
             "external_id": "seed-obs-001",
+            "source_url": "https://www.emiratesnbd.com/en/careers",
         },
         {
             "company": "Saudi Aramco Digital",
@@ -131,8 +132,9 @@ async def seed_sample_jobs(session: AsyncSession) -> list[Job]:
             "salary_min": Decimal("20000"),
             "salary_max": Decimal("30000"),
             "salary_currency": "SAR",
-            "source": JobSource.MANUAL,
+            "source": JobSource.CAREERS,
             "external_id": "seed-sre-001",
+            "source_url": "https://www.aramco.com/en/careers",
         },
     ]
 
@@ -147,10 +149,24 @@ async def seed_sample_jobs(session: AsyncSession) -> list[Job]:
             title=item["title"],
             company=item["company"],
             country=item["country"],
-            source_url=f"seed://{item['external_id']}",
+            source_url=item["source_url"],
         )
         existing = await job_repo.get_by_fingerprint(fingerprint)
+        if existing is None:
+            # Upgrade older seed rows that used seed:// URLs
+            existing = await job_repo.get_by_source_external(
+                JobSource.MANUAL,
+                item["external_id"],
+            ) or await job_repo.get_by_source_external(
+                JobSource.CAREERS,
+                item["external_id"],
+            )
         if existing is not None:
+            existing.source = item["source"]
+            existing.source_url = item["source_url"]
+            existing.external_id = item["external_id"]
+            existing.fingerprint = fingerprint
+            await session.flush()
             created.append(existing)
             continue
 
@@ -174,7 +190,7 @@ async def seed_sample_jobs(session: AsyncSession) -> list[Job]:
             salary_currency=item["salary_currency"],
             salary_raw=f"{item['salary_min']}-{item['salary_max']} {item['salary_currency']}",
             source=item["source"],
-            source_url=f"seed://{item['external_id']}",
+            source_url=item["source_url"],
             external_id=item["external_id"],
             fingerprint=fingerprint,
             employment_type=EmploymentType.FULL_TIME,

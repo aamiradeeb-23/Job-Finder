@@ -223,8 +223,44 @@ h3 {
   padding-bottom: 0;
 }
 
-.job-row h3 {
-  font-size: 1.15rem;
+.job-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.source-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(217, 119, 6, 0.14);
+  color: #9a5b08;
+}
+
+.source-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem 0.65rem;
+  margin-top: 0.55rem;
+  font-size: 0.86rem;
+}
+
+.source-url {
+  color: var(--brand-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-all;
+}
+
+.source-url:hover {
+  color: var(--accent);
 }
 
 .meta {
