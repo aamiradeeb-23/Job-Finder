@@ -80,22 +80,16 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for component diagrams, data 
 
 ## Current Module
 
-**Module 3 — Database Schema** (awaiting approval)
+**Module 5 — Job Scrapers** (awaiting approval)
 
-SQLAlchemy 2.0 models, Alembic migrations, pgvector embeddings, repositories, seed data, and unit tests.
-
-### Backend quick start
+Playwright collectors for Bayt, Naukrigulf, GulfTalent, Indeed, and company career pages; fingerprint dedupe; PostgreSQL ingestion.
 
 ```bash
-cp .env.example .env
-docker compose up -d postgres redis
-
 cd backend
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-alembic upgrade head
-python -m app.scripts.seed_db
-uvicorn app.main:app --reload --port 8000
+playwright install chromium
+python -m app.scripts.run_scrapers
+# or: POST /api/v1/scrapers/run (JWT)
+pytest -q
 ```
 
 
