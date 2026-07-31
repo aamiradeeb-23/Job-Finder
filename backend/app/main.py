@@ -51,10 +51,10 @@ def create_app() -> FastAPI:
     settings = get_settings()
     application = FastAPI(
         title=settings.app_name,
-        version="0.9.0",
+        version="0.9.1",
         description=(
             "Production FastAPI backend for Gulf SRE Job Intelligence. "
-            "Module 9: dashboard APIs for jobs, applications, companies, analytics."
+            "Job aggregation fields, canonical source URLs, dashboard APIs."
         ),
         lifespan=lifespan,
         docs_url="/docs" if not settings.is_production else None,
