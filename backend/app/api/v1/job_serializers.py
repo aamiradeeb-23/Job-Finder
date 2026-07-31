@@ -5,7 +5,17 @@ from __future__ import annotations
 from app.models.enums import ApplicationStatus
 from app.models.job import Job
 from app.schemas.jobs import CompanyBrief, JobRead
-from app.utils.sourcing import build_location, source_display_name
+from app.utils.sourcing import build_location, is_http_url, source_display_name
+
+
+def resolve_apply_url(job: Job) -> str | None:
+    """Prefer canonical HTTP(S) apply URL; never return seed:// placeholders."""
+    for candidate in (job.canonical_source_url, job.source_url, job.company_careers_url):
+        if is_http_url(candidate):
+            return candidate.strip()
+    if job.company is not None and is_http_url(job.company.website):
+        return job.company.website.strip()
+    return None
 
 
 def serialize_job(
@@ -25,7 +35,14 @@ def serialize_job(
         )
     location = job.location or build_location(job.city, job.country)
     source_name = job.source_name or source_display_name(job.source)
-    apply_url = job.canonical_source_url or job.source_url
+    apply_url = resolve_apply_url(job)
+    canonical_url = (
+        job.canonical_source_url
+        if is_http_url(job.canonical_source_url)
+        else apply_url
+    )
+    source_url = job.source_url if is_http_url(job.source_url) else apply_url
+
     return JobRead(
         id=job.id,
         title=job.title,
@@ -39,8 +56,10 @@ def serialize_job(
         salary_raw=job.salary_raw,
         source=job.source,
         source_name=source_name,
-        source_url=apply_url,
-        canonical_source_url=job.canonical_source_url or job.source_url,
+        source_url=source_url,
+        apply_url=apply_url,
+        canonical_url=canonical_url,
+        canonical_source_url=canonical_url,
         company_careers_url=job.company_careers_url
         or (job.company.website if job.company else None),
         employment_type=job.employment_type,

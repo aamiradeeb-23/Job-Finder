@@ -36,6 +36,8 @@ export interface Job {
   source: JobSource;
   source_name?: string | null;
   source_url?: string | null;
+  apply_url?: string | null;
+  canonical_url?: string | null;
   canonical_source_url?: string | null;
   company_careers_url?: string | null;
   employment_type: string;
