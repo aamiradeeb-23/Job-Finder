@@ -67,4 +67,4 @@ docker compose --profile full up -d api
 
 ## Out of scope (later modules)
 
-Job models/migrations (3), job APIs (4), scrapers (5), AI matching (6), scheduler (7), analytics (8).
+Job REST APIs (4), scrapers (5), AI matching (6), scheduler (7), analytics (8).

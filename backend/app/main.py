@@ -51,10 +51,10 @@ def create_app() -> FastAPI:
     settings = get_settings()
     application = FastAPI(
         title=settings.app_name,
-        version="0.3.0",
+        version="0.5.0",
         description=(
             "Production FastAPI backend for Gulf SRE Job Intelligence. "
-            "Module 3: PostgreSQL schema, pgvector, repositories, seed data."
+            "Module 5: Playwright scrapers, dedupe, PostgreSQL ingestion."
         ),
         lifespan=lifespan,
         docs_url="/docs" if not settings.is_production else None,

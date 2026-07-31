@@ -1,0 +1,37 @@
+[
+  {
+    "company": "Emirates NBD",
+    "country": "UAE",
+    "careers_url": "https://www.emiratesnbd.com/en/careers"
+  },
+  {
+    "company": "Etisalat / e&",
+    "country": "UAE",
+    "careers_url": "https://www.eand.com/en/careers.html"
+  },
+  {
+    "company": "ADNOC",
+    "country": "UAE",
+    "careers_url": "https://jobs.adnoc.ae/"
+  },
+  {
+    "company": "Saudi Aramco",
+    "country": "Saudi Arabia",
+    "careers_url": "https://www.aramco.com/en/careers"
+  },
+  {
+    "company": "stc",
+    "country": "Saudi Arabia",
+    "careers_url": "https://www.stc.com.sa/content/stc/sa/en/personal/about-us/careers.html"
+  },
+  {
+    "company": "Qatar Airways",
+    "country": "Qatar",
+    "careers_url": "https://www.qatarairways.com/en/careers.html"
+  },
+  {
+    "company": "Ooredoo Qatar",
+    "country": "Qatar",
+    "careers_url": "https://careers.ooredoo.qa/"
+  }
+]
