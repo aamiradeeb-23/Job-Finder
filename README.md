@@ -80,18 +80,17 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for component diagrams, data 
 
 ## Current Module
 
-**Module 6 — AI Resume Optimizer** (awaiting approval)
+**Module 9 — React Dashboard** (awaiting approval)
 
-ATS score, missing keywords, skill recommendations, tailored resume, and cover letter via LangChain (OpenAI/Ollama) with deterministic fallback.
+Live jobs with AI match scores, country filters, salary charts, recruiter companies, saved/applied tracking, and analytics.
 
 ```bash
-cd backend
-# Deterministic (no API key):
-curl -X POST /api/v1/resume/optimize -H "Authorization: Bearer $TOKEN" \
-  -d '{"resume_text":"...","job_title":"SRE","company":"X","job_description":"...","use_llm":false}'
+# Backend
+cd backend && uvicorn app.main:app --reload --port 8000
 
-# LLM mode: set OPENAI_API_KEY or LLM_PROVIDER=ollama
-pytest -q
+# Frontend
+cd frontend && npm install && npm run dev
+# http://localhost:5173
 ```
 
 

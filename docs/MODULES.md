@@ -1,32 +1,29 @@
 # Module Roadmap — Approval Gates
 
-Build proceeds **one module at a time**. Each module is delivered for review; implementation of the next module starts only after explicit approval.
+| # | Module | Status |
+|---|--------|--------|
+| 1 | Foundation | **APPROVED** |
+| 2 | Backend Core | **APPROVED** |
+| 3 | Database Schema | **APPROVED** |
+| 4 | Job Domain API | Delivered with Module 9 dashboard APIs |
+| 5 | Scrapers | **APPROVED** |
+| 6 | AI Resume Optimizer | **APPROVED** |
+| 7 | Scheduler | Pending |
+| 8 | Analytics API | Delivered with Module 9 |
+| **9** | **React Dashboard** | **IN REVIEW** |
+| 10 | Tests & CI | Pending |
+| 11 | Kubernetes | Pending |
+| 12 | Terraform | Pending |
 
-| # | Module | Deliverables | Status |
-|---|--------|--------------|--------|
-| 1 | Foundation | Folder structure, README, architecture, Compose skeleton | **APPROVED** |
-| 2 | Backend Core | FastAPI, JWT, logging, errors, health, Dockerfile, tests | **APPROVED** |
-| 3 | Database Schema | SQLAlchemy 2 models, Alembic, pgvector, repos, seed, tests | **APPROVED** |
-| 4 | Job Domain API | Job CRUD REST | Pending / partial |
-| 5 | Scrapers | Playwright scrapers, dedupe, PostgreSQL ingest | **APPROVED** |
-| **6** | **AI Resume Optimizer** | ATS score, missing keywords, tailored resume, cover letter, skills | **IN REVIEW** |
-| 7 | Scheduler | Daily scrape + rematch + analytics refresh | Pending |
-| 8 | Analytics API | Top skills, hiring country, salary, skill gap, trends | Pending |
-| 9 | Frontend | Auth, dashboard, jobs, match detail, analytics, modern UI | Pending |
-| 10 | Tests & CI | Expanded integration tests, GitHub Actions | Pending |
-| 11 | Kubernetes | Deployments, services, ingress, secrets, HPA | Pending |
-| 12 | Terraform | VPC/network, DB, Redis, cluster | Pending |
+## Module 9 Acceptance Criteria
 
-## Module 6 Acceptance Criteria
+- [x] Live jobs with AI match score
+- [x] Country filters (+ search, min match)
+- [x] Salary charts (Recharts)
+- [x] Recruiter companies
+- [x] Saved jobs (wishlist)
+- [x] Applied jobs tracker
+- [x] Analytics overview
+- [x] Supporting REST APIs
 
-- [x] ATS score with transparent breakdown
-- [x] Missing keywords extraction
-- [x] Skill recommendations (priority-ranked)
-- [x] Tailored resume generation (LangChain OpenAI/Ollama + deterministic fallback)
-- [x] Cover letter generation
-- [x] REST APIs under `/api/v1/resume/*`
-- [x] Unit + API tests
-
-## How to Approve
-
-Reply with: **`Approve Module 6`** (or note requested changes).
+Reply **Approve Module 9** to continue.
