@@ -1,4 +1,4 @@
-"""String normalization helpers for dedupe keys."""
+"""Update normalize helpers for cross-source content fingerprints."""
 
 from __future__ import annotations
 
@@ -14,14 +14,30 @@ def normalize_name(value: str) -> str:
     return text
 
 
-def job_fingerprint(*, title: str, company: str, country: str | None, source_url: str | None) -> str:
-    """Stable hash used for cross-source job deduplication."""
+def content_fingerprint(*, title: str, company: str, country: str | None) -> str:
+    """Cross-source dedupe key (title + company + country)."""
     payload = "|".join(
         [
             normalize_name(title),
             normalize_name(company),
             normalize_name(country or ""),
-            (source_url or "").strip().lower(),
         ]
     )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def job_fingerprint(
+    *,
+    title: str,
+    company: str,
+    country: str | None,
+    source_url: str | None = None,
+) -> str:
+    """
+    Stable hash used for job deduplication.
+
+    Prefer content identity (title/company/country). URL is intentionally
+    excluded so the same role found on Bayt and Indeed collapses to one row.
+    """
+    _ = source_url  # retained for call-site compatibility
+    return content_fingerprint(title=title, company=company, country=country)

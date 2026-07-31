@@ -69,6 +69,14 @@ class Settings(BaseSettings):
     scraper_user_agent: str = "GulfSREJobIntelligence/1.0"
     scraper_request_timeout_seconds: int = 30
     scraper_rate_limit_per_minute: int = 20
+    scraper_max_pages: int = 2
+    scraper_max_jobs_per_source: int = 50
+    scraper_headless: bool = True
+    scraper_bayt_enabled: bool = True
+    scraper_naukrigulf_enabled: bool = True
+    scraper_gulftalent_enabled: bool = True
+    scraper_indeed_enabled: bool = True
+    scraper_careers_enabled: bool = True
     scheduler_enabled: bool = True
     scheduler_cron_daily: str = "0 6 * * *"
     scheduler_timezone: str = "Asia/Dubai"

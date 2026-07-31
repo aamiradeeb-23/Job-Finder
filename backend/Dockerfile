@@ -5,7 +5,8 @@ FROM python:3.12-slim-bookworm AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
 WORKDIR /app
 
@@ -17,11 +18,14 @@ FROM base AS deps
 
 COPY requirements.txt .
 RUN pip install --upgrade pip \
-    && pip install -r requirements.txt
+    && pip install -r requirements.txt \
+    && playwright install --with-deps chromium
 
 FROM deps AS runtime
 
-RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin appuser
+RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin appuser \
+    && mkdir -p /ms-playwright \
+    && chown -R appuser:appuser /ms-playwright /app
 
 COPY --chown=appuser:appuser . .
 
