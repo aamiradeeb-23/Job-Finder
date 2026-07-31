@@ -12,7 +12,7 @@ const SOURCE_LABELS: Record<JobSource, string> = {
   naukrigulf: "Naukrigulf",
   gulftalent: "GulfTalent",
   indeed: "Indeed",
-  careers: "Company careers",
+  careers: "Company Careers",
   manual: "Manual",
 };
 
@@ -30,10 +30,20 @@ function isHttpUrl(url: string | null | undefined): url is string {
   return /^https?:\/\//i.test(url);
 }
 
+function employmentLabel(value: string) {
+  return value.replaceAll("_", " ");
+}
+
 export function JobRow({ job, onSave, onApply, busy }: Props) {
   const score = job.match_score ?? 0;
-  const sourceLabel = SOURCE_LABELS[job.source] || job.source;
-  const applyUrl = isHttpUrl(job.source_url) ? job.source_url : null;
+  const sourceLabel = job.source_name || SOURCE_LABELS[job.source] || job.source;
+  const applyUrl =
+    (isHttpUrl(job.canonical_source_url) && job.canonical_source_url) ||
+    (isHttpUrl(job.source_url) && job.source_url) ||
+    null;
+  const careersUrl = isHttpUrl(job.company_careers_url) ? job.company_careers_url : null;
+  const location = job.location || [job.city, job.country].filter(Boolean).join(", ") || "GCC";
+  const posted = job.posted_date || job.posted_at;
 
   return (
     <article className="job-row">
@@ -43,16 +53,24 @@ export function JobRow({ job, onSave, onApply, busy }: Props) {
           <span className="source-badge" title={`Sourced from ${sourceLabel}`}>
             {sourceLabel}
           </span>
+          {job.visa_sponsorship === true ? (
+            <span className="visa-badge yes">Visa sponsorship</span>
+          ) : null}
+          {job.visa_sponsorship === false ? (
+            <span className="visa-badge no">No visa sponsorship</span>
+          ) : null}
         </div>
         <div className="meta">
           <span>{job.company?.name || "Unknown company"}</span>
-          <span>{[job.city, job.country].filter(Boolean).join(", ") || "GCC"}</span>
+          <span>{location}</span>
           <span>{salaryLabel(job)}</span>
+          <span>{employmentLabel(job.employment_type)}</span>
+          {posted ? <span>Posted {posted}</span> : null}
           {job.application_status ? <span>Status: {job.application_status}</span> : null}
         </div>
         {applyUrl ? (
           <div className="source-link-row">
-            <span className="muted">Source link</span>
+            <span className="muted">Original posting</span>
             <a href={applyUrl} target="_blank" rel="noreferrer" className="source-url">
               {applyUrl}
             </a>
@@ -60,6 +78,14 @@ export function JobRow({ job, onSave, onApply, busy }: Props) {
         ) : (
           <div className="source-link-row muted">No external apply link for this listing yet</div>
         )}
+        {careersUrl && careersUrl !== applyUrl ? (
+          <div className="source-link-row">
+            <span className="muted">Company careers</span>
+            <a href={careersUrl} target="_blank" rel="noreferrer" className="source-url">
+              {careersUrl}
+            </a>
+          </div>
+        ) : null}
         <div className="skills">
           {job.skills.slice(0, 6).map((skill) => (
             <span className="chip" key={skill}>
@@ -83,12 +109,17 @@ export function JobRow({ job, onSave, onApply, busy }: Props) {
             </button>
           ) : null}
           {applyUrl ? (
-            <a className="btn accent small" href={applyUrl} target="_blank" rel="noreferrer">
-              Apply on {sourceLabel}
+            <a
+              className="btn accent small"
+              href={applyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Apply Now
             </a>
           ) : (
             <button className="btn ghost small" disabled title="No http(s) source URL">
-              Link unavailable
+              Apply unavailable
             </button>
           )}
         </div>

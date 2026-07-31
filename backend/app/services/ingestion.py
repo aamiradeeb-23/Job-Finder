@@ -16,6 +16,7 @@ from app.scrapers.dto import IngestionStats, NormalizedJobDTO
 from app.services.dedupe import DedupeService
 from app.services.seed import SKILL_CATEGORY_MAP
 from app.utils.normalize import content_fingerprint
+from app.utils.sourcing import build_location, is_http_url, source_display_name
 
 logger = get_logger(__name__)
 
@@ -51,6 +52,7 @@ class JobIngestionService:
         """
         Returns (created, updated, skipped_duplicate_unchanged).
         Duplicate with new details → update (updated=True).
+        Canonical source_url is preserved across cross-source duplicates.
         """
         decision = await self.dedupe.evaluate(dto)
         if decision.is_duplicate and decision.existing is None:
@@ -60,7 +62,12 @@ class JobIngestionService:
             name=dto.company,
             country=dto.country,
             city=dto.city,
+            website=dto.company_careers_url,
         )
+        if dto.company_careers_url and not company.website:
+            company.website = dto.company_careers_url
+            await self.session.flush()
+
         skill_models = []
         for skill_name in dto.skills:
             category = SKILL_CATEGORY_MAP.get(skill_name.lower(), SkillCategory.OTHER)
@@ -73,6 +80,8 @@ class JobIngestionService:
             company=dto.company,
             country=dto.country,
         )
+        location = dto.location or build_location(dto.city, dto.country)
+        source_name = dto.source_name or source_display_name(dto.source)
 
         if decision.existing is not None:
             result = await self.session.execute(
@@ -81,29 +90,42 @@ class JobIngestionService:
                 .options(selectinload(Job.skills))
             )
             job = result.scalar_one()
-            changed = self._apply_dto(job, dto, company_id=company.id, fingerprint=fingerprint)
+            changed = self._apply_dto(
+                job,
+                dto,
+                company_id=company.id,
+                fingerprint=fingerprint,
+                location=location,
+                source_name=source_name,
+            )
             if skill_models:
                 job.skills = skill_models
             await self.session.flush()
             return False, changed, not changed
 
+        apply_url = dto.source_url if is_http_url(dto.source_url) else dto.source_url
         job = Job(
             company_id=company.id,
             title=dto.title,
             description=dto.description or dto.title,
             country=dto.country,
             city=dto.city,
+            location=location,
             salary_min=dto.salary_min,
             salary_max=dto.salary_max,
             salary_currency=dto.salary_currency,
             salary_raw=dto.salary_raw,
             source=dto.source,
-            source_url=dto.source_url,
+            source_name=source_name,
+            source_url=apply_url,
+            canonical_source_url=apply_url,
+            company_careers_url=dto.company_careers_url or company.website,
             external_id=dto.external_id,
             fingerprint=fingerprint,
             employment_type=dto.employment_type,
             posted_at=dto.posted_at,
             scraped_at=dto.scraped_at or datetime.now(UTC),
+            visa_sponsorship=dto.visa_sponsorship,
             is_active=True,
             raw_payload=dto.raw_payload or None,
             skills=skill_models,
@@ -118,37 +140,80 @@ class JobIngestionService:
         *,
         company_id,
         fingerprint: str,
+        location: str | None,
+        source_name: str,
     ) -> bool:
         before = (
             job.title,
             job.description,
             job.salary_max,
             job.source_url,
+            job.canonical_source_url,
+            job.company_careers_url,
+            job.location,
+            job.visa_sponsorship,
             job.is_active,
         )
+
+        same_source = job.source == dto.source
+        incoming_url = dto.source_url
+        alternate_urls = list((job.raw_payload or {}).get("alternate_source_urls") or [])
+
+        # Preserve canonical apply URL across boards; refresh only for same-source updates.
+        if same_source and is_http_url(incoming_url):
+            job.source_url = incoming_url
+            if not job.canonical_source_url:
+                job.canonical_source_url = incoming_url
+        elif is_http_url(incoming_url):
+            if is_http_url(job.canonical_source_url or job.source_url):
+                if incoming_url not in alternate_urls and incoming_url not in {
+                    job.source_url,
+                    job.canonical_source_url,
+                }:
+                    alternate_urls.append(incoming_url)
+            else:
+                job.source_url = incoming_url
+                job.canonical_source_url = incoming_url
+                job.source = dto.source
+                job.source_name = source_name
+                job.external_id = dto.external_id or job.external_id
+
         job.title = dto.title
         job.description = dto.description or job.description or dto.title
         job.country = dto.country or job.country
         job.city = dto.city or job.city
+        job.location = location or job.location
         job.salary_min = dto.salary_min if dto.salary_min is not None else job.salary_min
         job.salary_max = dto.salary_max if dto.salary_max is not None else job.salary_max
         job.salary_currency = dto.salary_currency or job.salary_currency
         job.salary_raw = dto.salary_raw or job.salary_raw
-        job.source_url = dto.source_url or job.source_url
-        job.external_id = dto.external_id or job.external_id
+        job.company_careers_url = dto.company_careers_url or job.company_careers_url
+        if same_source:
+            job.external_id = dto.external_id or job.external_id
+            job.source_name = source_name
         job.fingerprint = fingerprint
         job.employment_type = dto.employment_type or job.employment_type
         job.posted_at = dto.posted_at or job.posted_at
         job.scraped_at = dto.scraped_at or datetime.now(UTC)
+        if dto.visa_sponsorship is not None:
+            job.visa_sponsorship = dto.visa_sponsorship
         job.is_active = True
         job.company_id = company_id or job.company_id
-        if dto.raw_payload:
-            job.raw_payload = {**(job.raw_payload or {}), **dto.raw_payload}
+
+        payload = {**(job.raw_payload or {}), **(dto.raw_payload or {})}
+        if alternate_urls:
+            payload["alternate_source_urls"] = alternate_urls
+        job.raw_payload = payload or None
+
         after = (
             job.title,
             job.description,
             job.salary_max,
             job.source_url,
+            job.canonical_source_url,
+            job.company_careers_url,
+            job.location,
+            job.visa_sponsorship,
             job.is_active,
         )
         return before != after

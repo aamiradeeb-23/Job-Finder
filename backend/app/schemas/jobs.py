@@ -6,6 +6,8 @@ from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
+from pydantic import Field
+
 from app.models.enums import ApplicationStatus, EmploymentType, JobSource
 from app.schemas.common import APIModel
 
@@ -24,14 +26,23 @@ class JobRead(APIModel):
     description: str
     country: str | None = None
     city: str | None = None
+    location: str | None = None
     salary_min: Decimal | None = None
     salary_max: Decimal | None = None
     salary_currency: str | None = None
     salary_raw: str | None = None
     source: JobSource
+    source_name: str | None = None
     source_url: str | None = None
+    canonical_source_url: str | None = None
+    company_careers_url: str | None = None
     employment_type: EmploymentType
     posted_at: date | None = None
+    posted_date: date | None = Field(
+        default=None,
+        description="Alias of posted_at for aggregation clients",
+    )
+    visa_sponsorship: bool | None = None
     is_active: bool
     created_at: datetime
     company: CompanyBrief | None = None

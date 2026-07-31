@@ -29,6 +29,13 @@ class CompanyRepository(BaseRepository[Company]):
     ) -> Company:
         existing = await self.get_by_normalized_name(name)
         if existing is not None:
+            if website and not existing.website:
+                existing.website = website
+                await self.session.flush()
+            if country and not existing.country:
+                existing.country = country
+            if city and not existing.city:
+                existing.city = city
             return existing
         company = Company(
             name=name.strip(),

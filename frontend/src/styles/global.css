@@ -243,6 +243,25 @@ h3 {
   color: #9a5b08;
 }
 
+.visa-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+}
+
+.visa-badge.yes {
+  background: rgba(15, 122, 76, 0.12);
+  color: var(--ok);
+}
+
+.visa-badge.no {
+  background: rgba(180, 35, 24, 0.1);
+  color: var(--danger);
+}
+
 .source-link-row {
   display: flex;
   flex-wrap: wrap;
