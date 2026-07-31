@@ -112,5 +112,24 @@ class Job(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         cascade="all, delete-orphan",
     )
 
+    @property
+    def apply_url(self) -> str | None:
+        """HTTP(S) URL used by clients for Apply/Open actions."""
+        from app.utils.sourcing import is_http_url
+
+        for candidate in (self.canonical_source_url, self.source_url, self.company_careers_url):
+            if is_http_url(candidate):
+                return candidate.strip() if candidate else None
+        return None
+
+    @property
+    def canonical_url(self) -> str | None:
+        """Canonical preserved apply URL (alias of canonical_source_url when HTTP)."""
+        from app.utils.sourcing import is_http_url
+
+        if is_http_url(self.canonical_source_url):
+            return self.canonical_source_url.strip() if self.canonical_source_url else None
+        return self.apply_url
+
     def __repr__(self) -> str:
         return f"<Job id={self.id} title={self.title!r} source={self.source}>"

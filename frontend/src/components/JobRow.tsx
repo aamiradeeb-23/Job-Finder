@@ -37,13 +37,15 @@ function employmentLabel(value: string) {
 export function JobRow({ job, onSave, onApply, busy }: Props) {
   const score = job.match_score ?? 0;
   const sourceLabel = job.source_name || SOURCE_LABELS[job.source] || job.source;
-  const applyUrl =
-    (isHttpUrl(job.canonical_source_url) && job.canonical_source_url) ||
-    (isHttpUrl(job.source_url) && job.source_url) ||
-    null;
-  const careersUrl = isHttpUrl(job.company_careers_url) ? job.company_careers_url : null;
+  const applyUrl = isHttpUrl(job.apply_url) ? job.apply_url : null;
   const location = job.location || [job.city, job.country].filter(Boolean).join(", ") || "GCC";
   const posted = job.posted_date || job.posted_at;
+
+  function openApplication() {
+    const url = job.apply_url;
+    if (!isHttpUrl(url)) return;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
 
   return (
     <article className="job-row">
@@ -70,22 +72,12 @@ export function JobRow({ job, onSave, onApply, busy }: Props) {
         </div>
         {applyUrl ? (
           <div className="source-link-row">
-            <span className="muted">Original posting</span>
-            <a href={applyUrl} target="_blank" rel="noreferrer" className="source-url">
-              {applyUrl}
-            </a>
+            <span className="muted">Apply URL</span>
+            <span className="source-url">{applyUrl}</span>
           </div>
         ) : (
-          <div className="source-link-row muted">No external apply link for this listing yet</div>
+          <div className="source-link-row muted">No application link available</div>
         )}
-        {careersUrl && careersUrl !== applyUrl ? (
-          <div className="source-link-row">
-            <span className="muted">Company careers</span>
-            <a href={careersUrl} target="_blank" rel="noreferrer" className="source-url">
-              {careersUrl}
-            </a>
-          </div>
-        ) : null}
         <div className="skills">
           {job.skills.slice(0, 6).map((skill) => (
             <span className="chip" key={skill}>
@@ -108,20 +100,15 @@ export function JobRow({ job, onSave, onApply, busy }: Props) {
               Mark applied
             </button>
           ) : null}
-          {applyUrl ? (
-            <a
-              className="btn accent small"
-              href={applyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Apply Now
-            </a>
-          ) : (
-            <button className="btn ghost small" disabled title="No http(s) source URL">
-              Apply unavailable
-            </button>
-          )}
+          <button
+            type="button"
+            className={applyUrl ? "btn accent small" : "btn ghost small"}
+            disabled={!applyUrl || busy}
+            title={applyUrl ? `Open ${sourceLabel} posting` : "No application link available"}
+            onClick={openApplication}
+          >
+            {applyUrl ? "Open" : "No application link available"}
+          </button>
         </div>
       </div>
     </article>

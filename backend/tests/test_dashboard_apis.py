@@ -26,8 +26,16 @@ async def test_jobs_analytics_applications_flow(client: AsyncClient, db_session,
     assert jobs.status_code == 200, jobs.text
     body = jobs.json()
     assert body["total"] >= 1
-    assert "match_score" in body["items"][0]
-    job_id = body["items"][0]["id"]
+    job = body["items"][0]
+    assert "match_score" in job
+    assert "source" in job
+    assert "source_url" in job
+    assert "apply_url" in job
+    assert "canonical_url" in job
+    assert job["apply_url"] and job["apply_url"].startswith("https://")
+    assert job["canonical_url"] and job["canonical_url"].startswith("https://")
+    assert job["source_url"] and job["source_url"].startswith("https://")
+    job_id = job["id"]
 
     filtered = await client.get("/api/v1/jobs?country=UAE", headers=headers)
     assert filtered.status_code == 200

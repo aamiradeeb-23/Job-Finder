@@ -119,6 +119,7 @@ async def seed_sample_jobs(session: AsyncSession) -> list[Job]:
             "salary_currency": "AED",
             "source": JobSource.CAREERS,
             "external_id": "seed-obs-001",
+            # Real careers portal — used for source_url / apply_url / canonical_url
             "source_url": "https://www.emiratesnbd.com/en/careers",
             "company_careers_url": "https://www.emiratesnbd.com/en/careers",
         },
@@ -138,8 +139,8 @@ async def seed_sample_jobs(session: AsyncSession) -> list[Job]:
             "salary_currency": "SAR",
             "source": JobSource.CAREERS,
             "external_id": "seed-sre-001",
-            "source_url": "https://www.aramco.com/en/careers",
-            "company_careers_url": "https://www.aramco.com/en/careers",
+            "source_url": "https://aramcodigital.com/careers",
+            "company_careers_url": "https://aramcodigital.com/careers",
         },
     ]
 
@@ -149,6 +150,7 @@ async def seed_sample_jobs(session: AsyncSession) -> list[Job]:
             name=item["company"],
             country=item["country"],
             city=item["city"],
+            website=item.get("company_careers_url") or item["source_url"],
         )
         fingerprint = job_fingerprint(
             title=item["title"],
