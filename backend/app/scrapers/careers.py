@@ -18,6 +18,7 @@ from app.scrapers.parsing import (
     infer_employment_type,
     normalize_country,
 )
+from app.utils.sourcing import build_location
 
 TARGETS_PATH = Path(__file__).with_name("career_targets.json")
 
@@ -87,8 +88,12 @@ class CareersScraper(BaseScraper):
                     company=company[:255],
                     description=title,
                     country=normalize_country(country),
+                    location=build_location(None, country),
                     source_url=href,
-                    external_id=extract_external_id(href, fallback=re.sub(r"\W+", "-", title.lower())[:64]),
+                    company_careers_url=page_url,
+                    external_id=extract_external_id(
+                        href, fallback=re.sub(r"\W+", "-", title.lower())[:64]
+                    ),
                     employment_type=infer_employment_type(title),
                     raw_payload={"page_url": page_url, "parser": "careers_listing"},
                 )

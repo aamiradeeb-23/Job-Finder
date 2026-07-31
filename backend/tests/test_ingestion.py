@@ -62,6 +62,43 @@ async def test_ingest_creates_then_dedupes_cross_source(db_session: AsyncSession
 
 
 @pytest.mark.asyncio
+async def test_cross_source_preserves_canonical_url(db_session: AsyncSession) -> None:
+    service = JobIngestionService(db_session)
+    await service.ingest_many(
+        [
+            _dto(
+                source=JobSource.BAYT,
+                source_url="https://www.bayt.com/en/job/obs-1",
+                external_id="bayt-obs-1",
+            )
+        ]
+    )
+    await service.ingest_many(
+        [
+            _dto(
+                source=JobSource.INDEED,
+                source_url="https://ae.indeed.com/viewjob?jk=xyz",
+                external_id="xyz",
+                description="Updated description",
+            )
+        ]
+    )
+    jobs = JobRepository(db_session)
+    fp = content_fingerprint(
+        title="Observability Engineer",
+        company="Emirates NBD",
+        country="UAE",
+    )
+    stored = await jobs.get_by_fingerprint(fp)
+    assert stored is not None
+    assert stored.canonical_source_url == "https://www.bayt.com/en/job/obs-1"
+    assert stored.source_url == "https://www.bayt.com/en/job/obs-1"
+    assert "https://ae.indeed.com/viewjob?jk=xyz" in (
+        (stored.raw_payload or {}).get("alternate_source_urls") or []
+    )
+
+
+@pytest.mark.asyncio
 async def test_batch_duplicate_skipped(db_session: AsyncSession) -> None:
     service = JobIngestionService(db_session)
     stats = await service.ingest_many([_dto(), _dto(source_url="https://www.bayt.com/job/1b")])

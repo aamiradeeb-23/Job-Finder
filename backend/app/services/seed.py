@@ -22,6 +22,7 @@ from app.repositories import (
 )
 from app.services.auth import ensure_admin_user, get_user_by_email
 from app.utils.normalize import job_fingerprint
+from app.utils.sourcing import build_location, detect_visa_sponsorship, source_display_name
 
 logger = get_logger(__name__)
 
@@ -109,14 +110,17 @@ async def seed_sample_jobs(session: AsyncSession) -> list[Job]:
             "title": "Observability Engineer",
             "description": (
                 "Own Dynatrace, Grafana, Prometheus and OpenTelemetry across "
-                "production banking platforms. Partner with SRE on incident management."
+                "production banking platforms. Partner with SRE on incident management. "
+                "Visa sponsorship available for qualified candidates."
             ),
             "skills": ["Dynatrace Observability", "Grafana", "Prometheus", "OpenTelemetry", "SRE"],
             "salary_min": Decimal("25000"),
             "salary_max": Decimal("35000"),
             "salary_currency": "AED",
-            "source": JobSource.MANUAL,
+            "source": JobSource.CAREERS,
             "external_id": "seed-obs-001",
+            "source_url": "https://www.emiratesnbd.com/en/careers",
+            "company_careers_url": "https://www.emiratesnbd.com/en/careers",
         },
         {
             "company": "Saudi Aramco Digital",
@@ -125,14 +129,17 @@ async def seed_sample_jobs(session: AsyncSession) -> list[Job]:
             "title": "Site Reliability Engineer",
             "description": (
                 "SRE role focused on Splunk Enterprise, AWS, Terraform, Helm and "
-                "Python automation for critical observability pipelines."
+                "Python automation for critical observability pipelines. "
+                "Relocation / work visa support may be available."
             ),
             "skills": ["Splunk Enterprise", "AWS", "Terraform", "Helm", "Python", "SRE"],
             "salary_min": Decimal("20000"),
             "salary_max": Decimal("30000"),
             "salary_currency": "SAR",
-            "source": JobSource.MANUAL,
+            "source": JobSource.CAREERS,
             "external_id": "seed-sre-001",
+            "source_url": "https://www.aramco.com/en/careers",
+            "company_careers_url": "https://www.aramco.com/en/careers",
         },
     ]
 
@@ -147,10 +154,29 @@ async def seed_sample_jobs(session: AsyncSession) -> list[Job]:
             title=item["title"],
             company=item["company"],
             country=item["country"],
-            source_url=f"seed://{item['external_id']}",
+            source_url=item["source_url"],
         )
         existing = await job_repo.get_by_fingerprint(fingerprint)
+        if existing is None:
+            # Upgrade older seed rows that used seed:// URLs
+            existing = await job_repo.get_by_source_external(
+                JobSource.MANUAL,
+                item["external_id"],
+            ) or await job_repo.get_by_source_external(
+                JobSource.CAREERS,
+                item["external_id"],
+            )
         if existing is not None:
+            existing.source = item["source"]
+            existing.source_name = source_display_name(item["source"])
+            existing.source_url = item["source_url"]
+            existing.canonical_source_url = item["source_url"]
+            existing.company_careers_url = item.get("company_careers_url") or item["source_url"]
+            existing.external_id = item["external_id"]
+            existing.fingerprint = fingerprint
+            existing.location = build_location(item["city"], item["country"])
+            existing.visa_sponsorship = detect_visa_sponsorship(item["description"])
+            await session.flush()
             created.append(existing)
             continue
 
@@ -169,16 +195,21 @@ async def seed_sample_jobs(session: AsyncSession) -> list[Job]:
             description=item["description"],
             country=item["country"],
             city=item["city"],
+            location=build_location(item["city"], item["country"]),
             salary_min=item["salary_min"],
             salary_max=item["salary_max"],
             salary_currency=item["salary_currency"],
             salary_raw=f"{item['salary_min']}-{item['salary_max']} {item['salary_currency']}",
             source=item["source"],
-            source_url=f"seed://{item['external_id']}",
+            source_name=source_display_name(item["source"]),
+            source_url=item["source_url"],
+            canonical_source_url=item["source_url"],
+            company_careers_url=item.get("company_careers_url") or item["source_url"],
             external_id=item["external_id"],
             fingerprint=fingerprint,
             employment_type=EmploymentType.FULL_TIME,
             posted_at=date.today(),
+            visa_sponsorship=detect_visa_sponsorship(item["description"]),
             is_active=True,
             skills=skills,
         )

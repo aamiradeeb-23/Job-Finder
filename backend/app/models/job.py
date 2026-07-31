@@ -66,7 +66,14 @@ class Job(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         nullable=False,
         index=True,
     )
+    source_name: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     source_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
+    canonical_source_url: Mapped[str | None] = mapped_column(
+        String(2048),
+        nullable=True,
+        index=True,
+    )
+    company_careers_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
     external_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
     employment_type: Mapped[EmploymentType] = mapped_column(
@@ -74,8 +81,10 @@ class Job(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         default=EmploymentType.FULL_TIME,
         nullable=False,
     )
+    location: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
     posted_at: Mapped[date | None] = mapped_column(Date, nullable=True)
     scraped_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    visa_sponsorship: Mapped[bool | None] = mapped_column(Boolean, nullable=True, index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     raw_payload: Mapped[dict[str, Any] | None] = mapped_column(
         JSON().with_variant(JSONB(), "postgresql"),

@@ -8,54 +8,17 @@ from fastapi import APIRouter, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import selectinload
 
+from app.api.v1.job_serializers import serialize_job
 from app.core.deps import CurrentUser, DbSession
 from app.core.exceptions import NotFoundError
 from app.models.application import JobApplication
-from app.models.enums import ApplicationStatus, JobSource
+from app.models.enums import JobSource
 from app.models.job import Job
 from app.repositories.profile import ProfileRepository
-from app.schemas.jobs import CompanyBrief, JobListResponse, JobRead
+from app.schemas.jobs import JobListResponse, JobRead
 from app.services.matching import compute_match_score
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
-
-
-def _serialize_job(
-    job: Job,
-    *,
-    match_score: float | None = None,
-    application_status: ApplicationStatus | None = None,
-) -> JobRead:
-    company = None
-    if job.company is not None:
-        company = CompanyBrief(
-            id=job.company.id,
-            name=job.company.name,
-            country=job.company.country,
-            city=job.company.city,
-            website=job.company.website,
-        )
-    return JobRead(
-        id=job.id,
-        title=job.title,
-        description=job.description,
-        country=job.country,
-        city=job.city,
-        salary_min=job.salary_min,
-        salary_max=job.salary_max,
-        salary_currency=job.salary_currency,
-        salary_raw=job.salary_raw,
-        source=job.source,
-        source_url=job.source_url,
-        employment_type=job.employment_type,
-        posted_at=job.posted_at,
-        is_active=job.is_active,
-        created_at=job.created_at,
-        company=company,
-        skills=[s.name for s in (job.skills or [])],
-        match_score=match_score,
-        application_status=application_status,
-    )
 
 
 @router.get("", response_model=JobListResponse, summary="List live jobs")
@@ -106,7 +69,7 @@ async def list_jobs(
         if min_match is not None and score < min_match:
             continue
         items.append(
-            _serialize_job(
+            serialize_job(
                 job,
                 match_score=score,
                 application_status=app_map.get(job.id),
@@ -142,7 +105,7 @@ async def get_job(
         )
     )
     application = app.scalar_one_or_none()
-    return _serialize_job(
+    return serialize_job(
         job,
         match_score=compute_match_score(job, profile),
         application_status=application.status if application else None,

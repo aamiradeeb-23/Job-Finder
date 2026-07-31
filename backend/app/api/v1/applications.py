@@ -9,6 +9,7 @@ from fastapi import APIRouter, Query, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
+from app.api.v1.job_serializers import serialize_job
 from app.core.deps import CurrentUser, DbSession
 from app.core.exceptions import NotFoundError
 from app.models.application import JobApplication
@@ -20,10 +21,8 @@ from app.schemas.jobs import (
     ApplicationListResponse,
     ApplicationRead,
     ApplicationUpsertRequest,
-    CompanyBrief,
     CompanyListResponse,
     CompanyRead,
-    JobRead,
 )
 from app.services.matching import compute_match_score
 
@@ -99,29 +98,9 @@ async def list_applications(
     for app in rows.scalars().all():
         job_read = None
         if app.job is not None:
-            job = app.job
-            company = None
-            if job.company is not None:
-                company = CompanyBrief.model_validate(job.company)
-            job_read = JobRead(
-                id=job.id,
-                title=job.title,
-                description=job.description,
-                country=job.country,
-                city=job.city,
-                salary_min=job.salary_min,
-                salary_max=job.salary_max,
-                salary_currency=job.salary_currency,
-                salary_raw=job.salary_raw,
-                source=job.source,
-                source_url=job.source_url,
-                employment_type=job.employment_type,
-                posted_at=job.posted_at,
-                is_active=job.is_active,
-                created_at=job.created_at,
-                company=company,
-                skills=[s.name for s in (job.skills or [])],
-                match_score=compute_match_score(job, profile),
+            job_read = serialize_job(
+                app.job,
+                match_score=compute_match_score(app.job, profile),
                 application_status=app.status,
             )
         items.append(
