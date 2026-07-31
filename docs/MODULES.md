@@ -6,10 +6,10 @@ Build proceeds **one module at a time**. Each module is delivered for review; im
 |---|--------|--------------|--------|
 | 1 | Foundation | Folder structure, README, architecture, Compose skeleton | **APPROVED** |
 | 2 | Backend Core | FastAPI, JWT, logging, errors, health, Dockerfile, tests | **APPROVED** |
-| 3 | Database Schema | SQLAlchemy 2 models, Alembic, pgvector, repos, seed, tests | **APPROVED** (implied by scrape request) |
-| 4 | Job Domain API | Job CRUD REST (partial via scrapers ingest) | Partial |
-| **5** | **Scrapers** | Playwright scrapers, dedupe, PostgreSQL ingest | **IN REVIEW** |
-| 6 | AI Matching | LangChain, OpenAI/Ollama, embeddings, match score, cover letter | Pending |
+| 3 | Database Schema | SQLAlchemy 2 models, Alembic, pgvector, repos, seed, tests | **APPROVED** |
+| 4 | Job Domain API | Job CRUD REST | Pending / partial |
+| 5 | Scrapers | Playwright scrapers, dedupe, PostgreSQL ingest | **APPROVED** |
+| **6** | **AI Resume Optimizer** | ATS score, missing keywords, tailored resume, cover letter, skills | **IN REVIEW** |
 | 7 | Scheduler | Daily scrape + rematch + analytics refresh | Pending |
 | 8 | Analytics API | Top skills, hiring country, salary, skill gap, trends | Pending |
 | 9 | Frontend | Auth, dashboard, jobs, match detail, analytics, modern UI | Pending |
@@ -17,16 +17,16 @@ Build proceeds **one module at a time**. Each module is delivered for review; im
 | 11 | Kubernetes | Deployments, services, ingress, secrets, HPA | Pending |
 | 12 | Terraform | VPC/network, DB, Redis, cluster | Pending |
 
-## Module 5 Acceptance Criteria
+## Module 6 Acceptance Criteria
 
-- [x] Bayt, Naukrigulf, GulfTalent, Indeed, company careers scrapers
-- [x] Playwright browser session for JS-rendered boards
-- [x] Duplicate detection (source+external_id, content fingerprint, batch)
-- [x] Normalized DTO → PostgreSQL via ingestion service
-- [x] CLI + authenticated `POST /api/v1/scrapers/run`
-- [x] Unit tests for parsers, parsing helpers, ingestion/dedupe
+- [x] ATS score with transparent breakdown
+- [x] Missing keywords extraction
+- [x] Skill recommendations (priority-ranked)
+- [x] Tailored resume generation (LangChain OpenAI/Ollama + deterministic fallback)
+- [x] Cover letter generation
+- [x] REST APIs under `/api/v1/resume/*`
+- [x] Unit + API tests
 
 ## How to Approve
 
-Reply with: **`Approve Module 5`** (or note requested changes).  
-After approval, Module 4 completion (Job REST CRUD) or Module 6 (AI Matching) can follow.
+Reply with: **`Approve Module 6`** (or note requested changes).

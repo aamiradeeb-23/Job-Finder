@@ -80,15 +80,17 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for component diagrams, data 
 
 ## Current Module
 
-**Module 5 — Job Scrapers** (awaiting approval)
+**Module 6 — AI Resume Optimizer** (awaiting approval)
 
-Playwright collectors for Bayt, Naukrigulf, GulfTalent, Indeed, and company career pages; fingerprint dedupe; PostgreSQL ingestion.
+ATS score, missing keywords, skill recommendations, tailored resume, and cover letter via LangChain (OpenAI/Ollama) with deterministic fallback.
 
 ```bash
 cd backend
-playwright install chromium
-python -m app.scripts.run_scrapers
-# or: POST /api/v1/scrapers/run (JWT)
+# Deterministic (no API key):
+curl -X POST /api/v1/resume/optimize -H "Authorization: Bearer $TOKEN" \
+  -d '{"resume_text":"...","job_title":"SRE","company":"X","job_description":"...","use_llm":false}'
+
+# LLM mode: set OPENAI_API_KEY or LLM_PROVIDER=ollama
 pytest -q
 ```
 
