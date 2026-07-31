@@ -1,19 +1,24 @@
 # Backend — Gulf SRE Job Intelligence
 
-## Module 2: Backend Core
+## Module 3: Database Schema
 
-Production FastAPI service providing:
+- SQLAlchemy 2.0 models (UUID PK + audit timestamps)
+- Alembic migrations under `../database/migrations`
+- pgvector embedding columns on `jobs` / `user_profiles`
+- Repository pattern (`app/repositories/`)
+- Seed: `python -m app.scripts.seed_db`
 
-| Area | Implementation |
-|------|----------------|
-| App factory | `app/main.py` — lifespan, CORS, OpenAPI |
-| Settings | `app/core/config.py` — pydantic-settings |
-| Logging | JSON logs + `X-Correlation-ID` |
-| Errors | Uniform `{ "error": { code, message, details, correlation_id } }` |
-| Auth | JWT register / login / me (`python-jose` + bcrypt) |
-| Health | `/api/v1/health/live`, `/ready` (DB + Redis) |
-| Data | Async SQLAlchemy + Redis clients |
-| Tests | pytest + httpx ASGI |
+```bash
+# Postgres up
+docker compose up -d postgres redis
+
+# Migrate
+cd backend && alembic upgrade head
+
+# Seed
+python -m app.scripts.seed_db
+```
+
 
 ## Run locally
 

@@ -80,9 +80,9 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for component diagrams, data 
 
 ## Current Module
 
-**Module 2 — Backend Core** (awaiting approval)
+**Module 3 — Database Schema** (awaiting approval)
 
-Production FastAPI platform: settings, JWT auth, health probes, structured logging, error handling, async Postgres/Redis wiring, Dockerfile, and unit tests.
+SQLAlchemy 2.0 models, Alembic migrations, pgvector embeddings, repositories, seed data, and unit tests.
 
 ### Backend quick start
 
@@ -93,26 +93,10 @@ docker compose up -d postgres redis
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+alembic upgrade head
+python -m app.scripts.seed_db
 uvicorn app.main:app --reload --port 8000
 ```
-
-- API docs: http://localhost:8000/docs  
-- Liveness: `GET /api/v1/health/live`  
-- Login: `POST /api/v1/auth/login` (bootstrap admin from `.env`)
-
-```bash
-cd backend && pytest -q
-```
-
-## Module 1 skeleton (infra)
-
-```bash
-cp .env.example .env
-docker compose config
-docker compose up -d postgres redis
-```
-
-API, frontend, and Ollama services are declared; API is operational from Module 2 (use Compose profile `full` once images build).
 
 
 ## Environment

@@ -77,4 +77,3 @@ coverage.xml
 *.bak
 tmp/
 .temp/
-.venv/
